@@ -2,7 +2,7 @@
 
 Free, private calculators for everyday money decisions. Built for Indian users (₹ and lakh/crore formatting). Everything runs in your browser, with no sign-up, no tracking and no server.
 
-**[Live demo](https://jmexe12.github.io/bank-card-calculator/)**
+**[Live demo](https://jishnu-arc.github.io/bank-card-calculator/)**
 
 ## Calculators
 
