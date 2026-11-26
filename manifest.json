@@ -1,0 +1,1 @@
+{"name":"Card & Bank Calculator","short_name":"CardBankCalc","description":"Credit card payoff, EMI, FD, RD and SIP calculators.","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#0f1420","theme_color":"#2b3a67","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

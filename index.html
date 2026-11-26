@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card & Bank Calculator</title>
+<meta name="description" content="Free offline calculators: credit card payoff, loan EMI, FD, RD and SIP. Indian number format. No tracking.">
+<meta name="theme-color" content="#2b3a67">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eceff5;--panel:#fff;--ink:#1c2233;--mute:#5b6580;--line:#d3d9e6;--accent:#2b3a67;--accent-ink:#fff;--good:#1b7a4b;--bad:#b3261e;--field:#f5f7fb;--card1:#2b3a67;--card2:#4a5fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--panel:#171e2e;--ink:#e8ecf5;--mute:#98a3bd;--line:#2a3550;--accent:#8fa6f0;--accent-ink:#0c1226;--good:#5fd39a;--bad:#ff8a80;--field:#0f1524;--card1:#1f2c55;--card2:#3b4f94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:26px 20px 10px;max-width:900px;margin:0 auto}
+h1{font:700 28px/1.2 Georgia,serif;margin:0}
+header p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;max-width:900px;margin:12px auto 0;padding:0 20px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:7px 15px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:900px;margin:16px auto;padding:0 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+label:first-child{margin-top:0}
+input{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:16px inherit}
+.hero{background:linear-gradient(135deg,var(--card1),var(--card2));color:#fff;border-radius:12px;padding:20px;min-height:130px}
+.hero small{opacity:.8;display:block}
+.hero b{font:700 32px/1.2 Georgia,serif;display:block;margin-top:4px;word-break:break-word}
+dl{margin:14px 0 0}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:16px 0 6px;background:var(--line)}
+.bar i{display:block}.k{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.warn{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--field);border-left:4px solid var(--bad);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Card &amp; Bank Calculator</h1><p>Credit card payoff, loans, deposits and SIP. Runs on your device. Nothing is sent anywhere.</p></header>
+<div class="tabs" role="tablist" id="tabs"></div>
+<main><section class="box"><div id="form"></div><p class="note">Results are estimates for planning. Your bank's figures may differ slightly. This is not financial advice.</p></section>
+<section id="res" aria-live="polite"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const rs=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const dur=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+" yr ":"")+(r||!y?r+" mo":"")};
+function sim(bal,r,payFn){let m=0,int=0;while(bal>0.5){if(m>=1200)return{cap:1,int};const i=bal*r,p=payFn(bal);if(p<=i&&bal+i>p)return{never:1,i};int+=i;bal=bal+i-Math.min(p,bal+i);m++}return{m,int}}
+const T={
+card:{n:"Credit card payoff",f:[["bal","Outstanding balance (₹)",50000],["apr","Interest rate (% per year)",42],["pay","Your fixed monthly payment (₹)",5000]],
+ c(v){const r=v.apr/1200,a=sim(v.bal,r,()=>v.pay),b=sim(v.bal,r,x=>Math.max(x*.05,200));
+  const mt=x=>x.cap?"Over 100 years":dur(x.m);
+  if(a.never)return{h:["Payment too low","Won't clear"],rows:[["Monthly interest alone",rs(a.i)]],warn:`Your payment does not cover the monthly interest of ${rs(a.i)}. The balance will keep growing. Pay more than this amount.`};
+  return{h:["Total interest you will pay",rs(a.int)],rows:[["Time to clear",mt(a)],["Total paid",rs(v.bal+a.int)],["If you pay only the minimum due (5%)",""],["Time to clear",mt(b)],["Interest paid",rs(b.int)],["You save by paying fixed",rs(b.int-a.int)]],split:[v.bal,a.int,"Balance","Interest"],warn:"Paying only the minimum due keeps you in debt for years. Interest is charged on the full balance each month."}}},
+emi:{n:"Loan EMI",f:[["p","Loan amount (₹)",500000],["rate","Interest rate (% per year)",10.5],["yrs","Tenure (years)",5]],
+ c(v){const r=v.rate/1200,n=Math.round(v.yrs*12),e=r?v.p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):v.p/n,t=e*n;
+  return{h:["Monthly EMI",rs(e)],rows:[["Principal",rs(v.p)],["Total interest",rs(t-v.p)],["Total payable",rs(t)],["Number of EMIs",n]],split:[v.p,t-v.p,"Principal","Interest"]}}},
+fd:{n:"Fixed deposit",f:[["p","Deposit amount (₹)",100000],["rate","Interest rate (% per year)",7],["yrs","Tenure (years)",5]],
+ c(v){const a=v.p*Math.pow(1+v.rate/400,4*v.yrs);return{h:["Maturity amount",rs(a)],rows:[["Deposit",rs(v.p)],["Interest earned",rs(a-v.p)]],split:[v.p,a-v.p,"Deposit","Interest"],note:"Quarterly compounding, as most Indian banks use. Tax (TDS) is not included."}}},
+rd:{n:"Recurring deposit",f:[["d","Monthly deposit (₹)",5000],["rate","Interest rate (% per year)",6.5],["yrs","Tenure (years)",3]],
+ c(v){const n=Math.round(v.yrs*12);let a=0;for(let i=1;i<=n;i++)a+=v.d*Math.pow(1+v.rate/400,4*(n-i+1)/12);const p=v.d*n;
+  return{h:["Maturity amount",rs(a)],rows:[["Total deposited",rs(p)],["Interest earned",rs(a-p)]],split:[p,a-p,"Deposited","Interest"],note:"Quarterly compounding. Tax (TDS) is not included."}}},
+sip:{n:"SIP",f:[["d","Monthly investment (₹)",5000],["rate","Expected return (% per year)",12],["yrs","Duration (years)",10]],
+ c(v){const i=v.rate/1200,n=Math.round(v.yrs*12),a=i?v.d*((Math.pow(1+i,n)-1)/i)*(1+i):v.d*n,p=v.d*n;
+  return{h:["Estimated value",rs(a)],rows:[["Total invested",rs(p)],["Estimated gain",rs(a-p)]],split:[p,a-p,"Invested","Gain"],note:"Market returns are not guaranteed. This is only an illustration."}}}
+};
+let cur="card";const vals={};
+function show(k){cur=k;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));
+ $("form").innerHTML=T[k].f.map(([id,l,d])=>`<label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${(vals[k]||{})[id]??d}">`).join("");
+ $("form").querySelectorAll("input").forEach(i=>i.oninput=run);location.hash=k;run()}
+function run(){const t=T[cur],v={};vals[cur]={};let ok=true;
+ t.f.forEach(([id])=>{const raw=$(id).value;vals[cur][id]=raw;v[id]=parseFloat(raw);if(!(v[id]>=0))ok=false});
+ if(!ok||v.yrs===0||v.p===0){$("res").innerHTML='<div class="box">Enter valid numbers in every field.</div>';return}
+ const o=t.c(v);let h=`<div class="hero"><small>${o.h[0]}</small><b>${o.h[1]}</b></div><div class="box" style="margin-top:14px"><dl>${o.rows.map(([a,b])=>b===""?`<div><dt><b>${a}</b></dt><dd></dd></div>`:`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+ if(o.split){const tot=o.split[0]+o.split[1],a=o.split[0]/tot*100;h+=`<div class="bar" role="img" aria-label="${o.split[2]} ${Math.round(a)} percent, ${o.split[3]} ${Math.round(100-a)} percent"><i style="width:${a}%;background:var(--accent)"></i><i style="width:${100-a}%;background:var(--bad)"></i></div><div class="k"><span>${o.split[2]} ${Math.round(a)}%</span><span>${o.split[3]} ${Math.round(100-a)}%</span></div>`}
+ if(o.warn)h+=`<div class="warn">${o.warn}</div>`;if(o.note)h+=`<p class="note">${o.note}</p>`;
+ $("res").innerHTML=h+"</div>"}
+Object.keys(T).forEach(k=>{const b=document.createElement("button");b.textContent=T[k].n;b.dataset.k=k;b.setAttribute("role","tab");b.onclick=()=>show(k);$("tabs").appendChild(b)});
+show(T[location.hash.slice(1)]?location.hash.slice(1):"card");
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
