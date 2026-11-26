@@ -29,7 +29,7 @@ Card interest is often 36% to 42% per year. Paying only the minimum due can keep
 ## Run locally
 
 ```bash
-git clone https://github.com/jmexe12/bank-card-calculator.git
+git clone https://github.com/jishnu-arc/bank-card-calculator.git
 cd bank-card-calculator
 python3 -m http.server 8000
 ```
